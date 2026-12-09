@@ -1,6 +1,6 @@
 # Reliability Reporter — JIRA-Connected Auto-Reporting for Vehicle Test & Field Issues
 
-**Live demo:** _deployment pending_ <!-- https://reliability-report-automator.vercel.app -->
+**Live demo:** https://reliability-report-automator.vercel.app/ <!-- https://reliability-report-automator.vercel.app -->
 **Repo:** https://github.com/om1822/reliability-report-automator
 
 A working prototype of the reporting tool a reliability / test data team actually
