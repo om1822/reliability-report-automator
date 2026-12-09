@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reliability Reporter — JIRA-Connected Auto-Reporting for Vehicle Test &amp; Field Issues</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">RR</div>
+    <div>
+      <h1>Reliability Reporter</h1>
+      <p class="tagline">JIRA-connected auto-reporting for vehicle test &amp; field issues</p>
+    </div>
+  </div>
+  <button id="generateReportBtn" class="btn btn-primary">⚙ Generate Weekly Report</button>
+</header>
+
+<section class="panel connection-panel" aria-label="Data connection">
+  <div class="conn-head">
+    <span class="status-dot" aria-hidden="true"></span>
+    <strong>JIRA connection</strong>
+    <span class="badge badge-sim">SIMULATED DATA</span>
+    <span class="conn-note">Runs on simulated data shaped exactly like the live JIRA REST API — swap the base URL + token to point it at a real instance, no code changes.</span>
+  </div>
+  <code class="endpoint" id="endpointLine">GET https://your-instance.atlassian.net/rest/api/3/search?jql=project%3DREL</code>
+  <div class="conn-stats">
+    <span><strong id="connTotal">–</strong> issues in project REL</span>
+    <span><strong id="connFiltered">–</strong> matching current filters</span>
+    <span>Last sync: <strong id="connSync">just now</strong> (simulated)</span>
+  </div>
+  <div class="jql-row">
+    <span class="jql-label">Active JQL</span>
+    <code class="jql" id="jqlLine">project = REL ORDER BY created DESC</code>
+  </div>
+</section>
+
+<section class="panel filters" aria-label="Filters">
+  <div class="filter-group">
+    <label for="modelFilter">Vehicle model</label>
+    <select id="modelFilter">
+      <option value="ALL">All models</option>
+      <option>Model 3</option><option>Model Y</option><option>Model S</option><option>Model X</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label for="componentFilter">Component</label>
+    <select id="componentFilter"><option value="ALL">All components</option></select>
+  </div>
+  <div class="filter-group">
+    <label for="severityFilter">Severity (priority)</label>
+    <select id="severityFilter">
+      <option value="ALL">All severities</option>
+      <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+    </select>
+  </div>
+  <p class="filter-note">Every KPI, chart, alert and the generated report recompute from these filters.</p>
+</section>
+
+<section class="kpis" aria-label="Key metrics">
+  <div class="kpi-card"><span class="kpi-label">Open issues</span><span class="kpi-value" id="kpiOpen">–</span><span class="kpi-sub" id="kpiOpenSub"></span></div>
+  <div class="kpi-card"><span class="kpi-label">Critical (open)</span><span class="kpi-value danger" id="kpiCritical">–</span><span class="kpi-sub" id="kpiCriticalSub"></span></div>
+  <div class="kpi-card"><span class="kpi-label">Mean days to resolve</span><span class="kpi-value" id="kpiMttr">–</span><span class="kpi-sub">resolved issues, filtered set</span></div>
+  <div class="kpi-card"><span class="kpi-label">New this week vs last</span><span class="kpi-value" id="kpiWow">–</span><span class="kpi-sub" id="kpiWowSub"></span></div>
+</section>
+
+<main class="grid">
+  <section class="panel chart-panel">
+    <h2>12-week issue trend by component</h2>
+    <div id="trendChart" class="chart"></div>
+    <div id="trendLegend" class="legend"></div>
+  </section>
+  <section class="panel chart-panel">
+    <h2>Pareto — failure modes</h2>
+    <div id="paretoChart" class="chart"></div>
+    <p class="chart-note" id="paretoNote"></p>
+  </section>
+  <section class="panel chart-panel">
+    <h2>Issues by status</h2>
+    <div id="statusChart" class="chart donut-wrap"></div>
+  </section>
+  <section class="panel chart-panel">
+    <h2>Resolution time distribution</h2>
+    <div id="histChart" class="chart"></div>
+  </section>
+</main>
+
+<section class="panel alerts-panel" aria-label="Alert rules">
+  <h2>Alert rules</h2>
+  <div class="alert-config">
+    <label for="alertThreshold">Alert when any failure mode grows more than</label>
+    <input type="number" id="alertThreshold" value="20" min="0" max="500" step="5">
+    <span>% week-over-week (min. 4 issues this week)</span>
+  </div>
+  <ul id="alertList" class="alert-list"></ul>
+</section>
+
+<section class="panel report-panel" id="reportPanel" hidden aria-label="Generated report">
+  <div class="report-head">
+    <h2>Weekly Reliability Report</h2>
+    <div>
+      <button id="downloadReportBtn" class="btn">⬇ Download .md</button>
+      <button id="closeReportBtn" class="btn">Close</button>
+    </div>
+  </div>
+  <article id="reportBody" class="report-body"></article>
+</section>
+
+<footer>
+  <p>Portfolio project by Om Lakhia · Data layer mirrors the JIRA REST API v3 issue schema · Aggregation + report generation run entirely in the browser · No real credentials or live data.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
